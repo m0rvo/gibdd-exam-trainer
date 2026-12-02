@@ -5,6 +5,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -19,6 +20,9 @@ fun TicketsScreen(
     viewModel: QuestionViewModel = viewModel()
 ) {
     var textInput by remember { mutableStateOf("") }
+    // Состояние для хранения вопроса, который мы редактируем (null - значит создаем новый)
+    var editingQuestion by remember { mutableStateOf<Question?>(null) }
+
     val questions by viewModel.questions.collectAsState(initial = emptyList())
 
     Column(
@@ -26,7 +30,7 @@ fun TicketsScreen(
             .fillMaxSize()
             .padding(16.dp)
     ) {
-        // Блок добавления вопроса
+        // Блок ввода/редактирования
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
@@ -34,32 +38,53 @@ fun TicketsScreen(
             OutlinedTextField(
                 value = textInput,
                 onValueChange = { textInput = it },
-                label = { Text("Текст вопроса") },
+                label = { Text(if (editingQuestion == null) "Новый вопрос" else "Редактирование") },
                 modifier = Modifier.weight(1f)
             )
             Spacer(modifier = Modifier.width(8.dp))
             Button(onClick = {
                 if (textInput.isNotBlank()) {
-                    viewModel.addQuestion(textInput)
-                    textInput = "" // Очищаем поле после добавления
+                    if (editingQuestion == null) {
+                        viewModel.addQuestion(textInput)
+                    } else {
+                        viewModel.updateQuestion(editingQuestion!!, textInput)
+                        editingQuestion = null // Выходим из режима редактирования
+                    }
+                    textInput = ""
                 }
             }) {
-                Text("Добавить")
+                Text(if (editingQuestion == null) "Добавить" else "Сохранить")
+            }
+        }
+
+        // Кнопка отмены редактирования
+        if (editingQuestion != null) {
+            TextButton(onClick = {
+                editingQuestion = null
+                textInput = ""
+            }) {
+                Text("Отменить редактирование")
             }
         }
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Список вопросов (аналог RecyclerView)
         Text("Список вопросов:", style = MaterialTheme.typography.titleMedium)
         Spacer(modifier = Modifier.height(8.dp))
 
         if (questions.isEmpty()) {
-            Text("Пока нет добавленных вопросов. Добавьте первый!", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("Пока нет добавленных вопросов.", color = MaterialTheme.colorScheme.onSurfaceVariant)
         } else {
             LazyColumn {
                 items(questions) { question ->
-                    QuestionItem(question = question, onDelete = { viewModel.deleteQuestion(it) })
+                    QuestionItem(
+                        question = question,
+                        onDelete = { viewModel.deleteQuestion(it) },
+                        onEdit = {
+                            editingQuestion = question
+                            textInput = question.text
+                        }
+                    )
                 }
             }
         }
@@ -67,7 +92,7 @@ fun TicketsScreen(
 }
 
 @Composable
-fun QuestionItem(question: Question, onDelete: (Question) -> Unit) {
+fun QuestionItem(question: Question, onDelete: (Question) -> Unit, onEdit: (Question) -> Unit) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -85,8 +110,13 @@ fun QuestionItem(question: Question, onDelete: (Question) -> Unit) {
                 Text(text = "Билет №${question.ticketNumber}", style = MaterialTheme.typography.labelMedium)
                 Text(text = question.text, style = MaterialTheme.typography.bodyLarge)
             }
-            IconButton(onClick = { onDelete(question) }) {
-                Icon(Icons.Default.Delete, contentDescription = "Удалить")
+            Row {
+                IconButton(onClick = { onEdit(question) }) {
+                    Icon(Icons.Default.Edit, contentDescription = "Редактировать")
+                }
+                IconButton(onClick = { onDelete(question) }) {
+                    Icon(Icons.Default.Delete, contentDescription = "Удалить")
+                }
             }
         }
     }
