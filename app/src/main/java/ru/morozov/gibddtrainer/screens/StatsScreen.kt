@@ -27,28 +27,35 @@ import ru.morozov.gibddtrainer.viewmodel.QuestionViewModel
 import android.app.NotificationManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.app.NotificationCompat
+import androidx.compose.ui.res.stringResource
+import ru.morozov.gibddtrainer.R
 
 @Composable
 fun StatsScreen(viewModel: QuestionViewModel = viewModel()) {
-    // Подключаемся к списку попыток из ViewModel
     val attempts by viewModel.attempts.collectAsState(initial = emptyList())
     val context = LocalContext.current
+
+    // Выносим получение строк СЮДА, до onClick
+    val notifTitle = stringResource(R.string.stats_notif_title)
+    val notifText = stringResource(R.string.stats_notif_text)
+
     Column(
         modifier = Modifier
             .fillMaxSize()
             .padding(16.dp)
     ) {
-        // Заголовок
         Text(
-            text = "Статистика экзаменов",
+            text = stringResource(R.string.stats_title),
             style = MaterialTheme.typography.titleLarge
         )
+
         Button(
             onClick = {
+                // Теперь используем готовые строки notifTitle и notifText
                 val notification = NotificationCompat.Builder(context, "exam_channel")
                     .setSmallIcon(android.R.drawable.ic_dialog_info)
-                    .setContentTitle("Напоминание")
-                    .setContentText("Скоро экзамен! Не забудьте повторить билеты.")
+                    .setContentTitle(notifTitle)
+                    .setContentText(notifText)
                     .setPriority(NotificationCompat.PRIORITY_DEFAULT)
                     .build()
                 val manager = context.getSystemService(NotificationManager::class.java)
@@ -56,24 +63,14 @@ fun StatsScreen(viewModel: QuestionViewModel = viewModel()) {
             },
             modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
         ) {
-            Text("Показать уведомление")
-        }
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // Кнопка для добавления тестовой попытки (Create)
-        Button(
-            onClick = { viewModel.addTestAttempt() },
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text("Добавить тестовую попытку")
+            Text(stringResource(R.string.stats_btn_show_notification))
         }
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Список попыток (Read)
         if (attempts.isEmpty()) {
             Text(
-                text = "Попыток пока нет. Нажмите кнопку выше, чтобы добавить.",
+                text = stringResource(R.string.stats_empty),
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         } else {
@@ -94,18 +91,18 @@ fun StatsScreen(viewModel: QuestionViewModel = viewModel()) {
                         ) {
                             Column {
                                 Text(
-                                    text = "Результат: ${attempt.correctAnswers} из ${attempt.totalQuestions}",
+                                    text = stringResource(R.string.stats_result, attempt.correctAnswers, attempt.totalQuestions),
                                     style = MaterialTheme.typography.bodyLarge
                                 )
                                 Text(
-                                    text = if (attempt.isPassed) "Сдан" else "Не сдан",
+                                    text = if (attempt.isPassed) stringResource(R.string.stats_passed) else stringResource(R.string.stats_failed),
                                     color = if (attempt.isPassed) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
                                     style = MaterialTheme.typography.labelMedium
                                 )
                             }
                             // Кнопка удаления (Delete)
                             TextButton(onClick = { viewModel.deleteAttempt(attempt) }) {
-                                Text("Удалить")
+                                Text(stringResource(R.string.stats_btn_delete))
                             }
                         }
                     }

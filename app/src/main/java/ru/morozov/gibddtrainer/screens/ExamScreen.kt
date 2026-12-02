@@ -1,14 +1,11 @@
 package ru.morozov.gibddtrainer.screens
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.fadeIn
-import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.scaleIn
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -18,100 +15,129 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import ru.morozov.gibddtrainer.R
-import ru.morozov.gibddtrainer.data.network.RemoteQuestion
-import ru.morozov.gibddtrainer.viewmodel.NetworkState
-import ru.morozov.gibddtrainer.viewmodel.NetworkViewModel
+import ru.morozov.gibddtrainer.viewmodel.ExamViewModel
+import java.util.Locale
 
 @Composable
-fun ExamScreen(viewModel: NetworkViewModel = viewModel()) {
-    val state by viewModel.state.collectAsState()
-    var selectedAnswerId by remember { mutableStateOf<Int?>(null) }
+fun ExamScreen(viewModel: ExamViewModel = viewModel()) {
+    val questions by viewModel.examQuestions.collectAsState()
+    val currentIndex by viewModel.currentIndex.collectAsState()
+    val score by viewModel.score.collectAsState()
+    val timeLeft by viewModel.timeLeft.collectAsState()
+    val isFinished by viewModel.isFinished.collectAsState()
 
-    Box(modifier = Modifier.fillMaxSize().padding(16.dp)) {
-        when (val currentState = state) {
-            is NetworkState.Loading -> {
-                CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
-            }
-            is NetworkState.Error -> {
-                Column(
-                    modifier = Modifier.align(Alignment.Center),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text(stringResource(R.string.exam_error, currentState.message), color = MaterialTheme.colorScheme.error)
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Button(onClick = { viewModel.loadQuestions() }) {
-                        Text(stringResource(R.string.exam_btn_retry))
-                    }
-                }
-            }
-            is NetworkState.Success -> {
-                LazyColumn {
-                    items(currentState.questions) { question ->
-                        QuestionCard(
-                            question = question,
-                            selectedAnswerId = selectedAnswerId,
-                            onAnswerSelected = { selectedAnswerId = it }
-                        )
-                    }
-                }
-            }
-        }
+    // Если экзамен завершен, показываем результат
+    if (isFinished) {
+        ExamResultScreen(
+            score = score,
+            total = questions.size,
+            onRestart = { viewModel.restartExam() }
+        )
+        return
     }
-}
 
-@Composable
-fun QuestionCard(
-    question: RemoteQuestion,
-    selectedAnswerId: Int?,
-    onAnswerSelected: (Int) -> Unit
-) {
-    var visible by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { visible = true }
+    if (questions.isEmpty()) {
+        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            CircularProgressIndicator()
+        }
+        return
+    }
 
-    AnimatedVisibility(
-        visible = visible,
-        enter = slideInVertically(initialOffsetY = { it / 2 }) + fadeIn()
+    val currentQuestion = questions[currentIndex]
+
+    // Запоминаем, на какой вариант нажал пользователь для ТЕКУЩЕГО вопроса
+    var selectedOptionIndex by remember(currentIndex) { mutableStateOf<Int?>(null) }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp)
     ) {
-        Card(
+        // Верхняя панель с таймером и прогрессом
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "Вопрос ${currentIndex + 1} из ${questions.size}",
+                style = MaterialTheme.typography.titleMedium
+            )
+            // Таймер
+            val minutes = timeLeft / 60
+            val seconds = timeLeft % 60
+            Text(
+                text = String.format(Locale.getDefault(), "%02d:%02d", minutes, seconds),
+                color = if (timeLeft < 60) Color.Red else MaterialTheme.colorScheme.primary,
+                fontWeight = FontWeight.Bold,
+                fontSize = 20.sp
+            )
+        }
+
+        LinearProgressIndicator(
+            progress = { (currentIndex + 1).toFloat() / questions.size },
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 8.dp),
-            shape = RoundedCornerShape(12.dp),
-            elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
-        ) {
-            Column(modifier = Modifier.padding(16.dp)) {
-                // Локальная картинка (Медиа)
-                Image(
-                    painter = painterResource(id = R.drawable.baseline_directions_car_24),
-                    contentDescription = stringResource(R.string.exam_image_desc),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(180.dp)
-                        .clip(RoundedCornerShape(8.dp)),
-                    contentScale = ContentScale.Crop
-                )
+                .padding(vertical = 12.dp)
+        )
 
-                Spacer(modifier = Modifier.height(12.dp))
-                Text(stringResource(R.string.exam_question_title, question.id), style = MaterialTheme.typography.labelMedium)
-                Text(question.title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
-                Spacer(modifier = Modifier.height(8.dp))
+        // Текст вопроса
+        Text(
+            text = currentQuestion.text,
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(bottom = 12.dp)
+        )
 
-                AnswerButton(
-                    text = stringResource(R.string.exam_answer_correct),
-                    isCorrect = true,
-                    isSelected = selectedAnswerId == 1,
-                    onClick = { onAnswerSelected(1) }
-                )
-                AnswerButton(
-                    text = stringResource(R.string.exam_answer_wrong),
-                    isCorrect = false,
-                    isSelected = selectedAnswerId == 2,
-                    onClick = { onAnswerSelected(2) }
+        // Картинка вопроса (если есть)
+        currentQuestion.imageResId?.let { resId ->
+            Image(
+                painter = painterResource(id = resId),
+                contentDescription = "Картинка к вопросу",
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(200.dp)
+                    .clip(RoundedCornerShape(8.dp)),
+                contentScale = ContentScale.Fit
+            )
+            Spacer(modifier = Modifier.height(16.dp))
+        }
+
+        // Варианты ответов
+        currentQuestion.options.forEachIndexed { index, option ->
+            val isCorrect = index == currentQuestion.correctOptionIndex
+
+            // Определяем цвет кнопки
+            val color = when {
+                selectedOptionIndex == index && isCorrect -> Color(0xFF4CAF50) // Нажал на правильный - зеленый
+                selectedOptionIndex == index && !isCorrect -> Color(0xFFF44336) // Нажал на неправильный - красный
+                selectedOptionIndex != null && isCorrect -> Color(0xFF4CAF50) // Если ошибся, показываем правильный зеленым
+                else -> MaterialTheme.colorScheme.surfaceVariant
+            }
+
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 4.dp)
+                    .clickable(enabled = selectedOptionIndex == null) {
+                        selectedOptionIndex = index
+                        viewModel.answerQuestion(isCorrect)
+                    },
+                colors = CardDefaults.cardColors(containerColor = color)
+            ) {
+                Text(
+                    text = option,
+                    modifier = Modifier.padding(16.dp),
+                    style = MaterialTheme.typography.bodyLarge,
+                    // Текст белый, если кнопка окрашена (зеленая/красная)
+                    color = if (selectedOptionIndex != null && (isCorrect || selectedOptionIndex == index))
+                        Color.White
+                    else MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
@@ -119,27 +145,41 @@ fun QuestionCard(
 }
 
 @Composable
-fun AnswerButton(text: String, isCorrect: Boolean, isSelected: Boolean, onClick: () -> Unit) {
-    val color by animateColorAsState(
-        targetValue = if (isSelected) {
-            if (isCorrect) Color(0xFF4CAF50) else Color(0xFFF44336)
-        } else {
-            MaterialTheme.colorScheme.surfaceVariant
-        },
-        label = "colorAnimation"
-    )
+fun ExamResultScreen(score: Int, total: Int, onRestart: () -> Unit) {
+    val isPassed = score >= 18 // Проходной балл 18 из 20
 
-    Card(
+    Column(
         modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 4.dp)
-            .clickable { onClick() },
-        colors = CardDefaults.cardColors(containerColor = color)
+            .fillMaxSize()
+            .padding(32.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
     ) {
-        Text(
-            text = text,
-            modifier = Modifier.padding(16.dp),
-            color = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        AnimatedVisibility(
+            visible = true,
+            enter = fadeIn() + scaleIn()
+        ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    text = if (isPassed) "ЭКЗАМЕН СДАН!" else "ЭКЗАМЕН НЕ СДАН",
+                    fontSize = 28.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = if (isPassed) Color(0xFF4CAF50) else Color(0xFFF44336),
+                    textAlign = TextAlign.Center
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+                Text(
+                    text = "Правильных ответов: $score из $total",
+                    fontSize = 20.sp
+                )
+                Spacer(modifier = Modifier.height(32.dp))
+                Button(
+                    onClick = onRestart,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("Пройти заново")
+                }
+            }
+        }
     }
 }

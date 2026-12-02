@@ -40,4 +40,9 @@
     <string name="stats_btn_delete">Удалить</string>
     <string name="notification_channel_name">Напоминания об экзамене</string>
     <string name="notification_channel_desc">Канал для напоминаний о дате экзамена</string>
+    <string name="exam_passed">ЭКЗАМЕН СДАН!</string>
+    <string name="exam_failed">ЭКЗАМЕН НЕ СДАН</string>
+    <string name="exam_result_score">Правильных ответов: %1$d из %2$d</string>
+    <string name="exam_btn_restart">Пройти заново</string>
+    <string name="exam_question_progress">Вопрос %1$d из %2$d</string>
 </resources>
