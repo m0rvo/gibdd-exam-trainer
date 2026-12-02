@@ -1,3 +1,43 @@
 <resources>
-    <string name="app_name">GIBDD Exam Trainer</string>
+    <string name="app_name">Теория ГИБДД: Экзамен ABM</string>
+
+    <!-- Навигация -->
+    <string name="nav_tickets">Билеты</string>
+    <string name="nav_exam">Экзамен</string>
+    <string name="nav_stats">Статистика</string>
+
+    <!-- Экран Билеты -->
+    <string name="tickets_title">Список вопросов</string>
+    <string name="tickets_empty">Пока нет добавленных вопросов. Добавьте первый!</string>
+    <string name="tickets_question_number">Билет №%1$d</string>
+    <string name="tickets_add_hint">Текст вопроса</string>
+    <string name="tickets_btn_add">Добавить</string>
+    <string name="tickets_btn_save">Сохранить</string>
+    <string name="tickets_btn_cancel_edit">Отменить редактирование</string>
+    <string name="tickets_edit_hint">Редактирование</string>
+    <string name="tickets_btn_delete">Удалить</string>
+    <string name="tickets_btn_edit">Редактировать</string>
+
+    <!-- Экран Экзамен -->
+    <string name="exam_loading">Загрузка вопросов...</string>
+    <string name="exam_error">Ошибка: %1$s</string>
+    <string name="exam_btn_retry">Повторить</string>
+    <string name="exam_question_title">Вопрос №%1$d</string>
+    <string name="exam_answer_correct">Вариант 1 (Правильный)</string>
+    <string name="exam_answer_wrong">Вариант 2 (Неправильный)</string>
+    <string name="exam_image_desc">Картинка к вопросу</string>
+
+    <!-- Экран Статистика -->
+    <string name="stats_title">Статистика экзаменов</string>
+    <string name="stats_btn_show_notification">Показать уведомление</string>
+    <string name="stats_notif_title">Напоминание</string>
+    <string name="stats_notif_text">Скоро экзамен! Не забудьте повторить билеты.</string>
+    <string name="stats_btn_add_attempt">Добавить тестовую попытку</string>
+    <string name="stats_empty">Попыток пока нет. Нажмите кнопку выше, чтобы добавить.</string>
+    <string name="stats_result">Результат: %1$d из %2$d</string>
+    <string name="stats_passed">Сдан</string>
+    <string name="stats_failed">Не сдан</string>
+    <string name="stats_btn_delete">Удалить</string>
+    <string name="notification_channel_name">Напоминания об экзамене</string>
+    <string name="notification_channel_desc">Канал для напоминаний о дате экзамена</string>
 </resources>

@@ -4,6 +4,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -16,16 +17,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import coil.compose.AsyncImage
+import ru.morozov.gibddtrainer.R
 import ru.morozov.gibddtrainer.data.network.RemoteQuestion
 import ru.morozov.gibddtrainer.viewmodel.NetworkState
 import ru.morozov.gibddtrainer.viewmodel.NetworkViewModel
-import androidx.compose.foundation.Image
-import androidx.compose.ui.res.painterResource
-import ru.morozov.gibddtrainer.R
 
 @Composable
 fun ExamScreen(viewModel: NetworkViewModel = viewModel()) {
@@ -42,10 +42,10 @@ fun ExamScreen(viewModel: NetworkViewModel = viewModel()) {
                     modifier = Modifier.align(Alignment.Center),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Text("Ошибка: ${currentState.message}", color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(R.string.exam_error, currentState.message), color = MaterialTheme.colorScheme.error)
                     Spacer(modifier = Modifier.height(8.dp))
                     Button(onClick = { viewModel.loadQuestions() }) {
-                        Text("Повторить")
+                        Text(stringResource(R.string.exam_btn_retry))
                     }
                 }
             }
@@ -85,11 +85,10 @@ fun QuestionCard(
             elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
-                // Картинка (Медиа)
-                // Загрузка локальной картинки (Медиа)
+                // Локальная картинка (Медиа)
                 Image(
-                    painter = painterResource(id = R.drawable.baseline_directions_car_24), // <-- Имя твоей картинки
-                    contentDescription = "Картинка к вопросу",
+                    painter = painterResource(id = R.drawable.baseline_directions_car_24),
+                    contentDescription = stringResource(R.string.exam_image_desc),
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(180.dp)
@@ -98,19 +97,18 @@ fun QuestionCard(
                 )
 
                 Spacer(modifier = Modifier.height(12.dp))
-                Text("Вопрос №${question.id}", style = MaterialTheme.typography.labelMedium)
+                Text(stringResource(R.string.exam_question_title, question.id), style = MaterialTheme.typography.labelMedium)
                 Text(question.title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
                 Spacer(modifier = Modifier.height(8.dp))
 
-                // Кнопки ответов
                 AnswerButton(
-                    text = "Вариант 1 (Правильный)",
+                    text = stringResource(R.string.exam_answer_correct),
                     isCorrect = true,
                     isSelected = selectedAnswerId == 1,
                     onClick = { onAnswerSelected(1) }
                 )
                 AnswerButton(
-                    text = "Вариант 2 (Неправильный)",
+                    text = stringResource(R.string.exam_answer_wrong),
                     isCorrect = false,
                     isSelected = selectedAnswerId == 2,
                     onClick = { onAnswerSelected(2) }

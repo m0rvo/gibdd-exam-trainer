@@ -24,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.core.content.ContextCompat
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
@@ -37,12 +38,9 @@ import ru.morozov.gibddtrainer.ui.theme.GIBDDExamTrainerTheme
 
 class MainActivity : ComponentActivity() {
 
-    // Лаунчер для запроса разрешения
     private val requestPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
-    ) { isGranted: Boolean ->
-        // Здесь можно обработать результат, если нужно
-    }
+    ) { _ -> }
 
     private fun askNotificationPermission() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -58,10 +56,10 @@ class MainActivity : ComponentActivity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 "exam_channel",
-                "Напоминания об экзамене",
+                getString(R.string.notification_channel_name),
                 NotificationManager.IMPORTANCE_DEFAULT
             ).apply {
-                description = "Канал для напоминаний о дате экзамена"
+                description = getString(R.string.notification_channel_desc)
             }
             val manager = getSystemService(NotificationManager::class.java)
             manager.createNotificationChannel(channel)
@@ -72,7 +70,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         createNotificationChannel()
-        askNotificationPermission() // <-- Добавлен вызов запроса
+        askNotificationPermission()
         setContent {
             GIBDDExamTrainerTheme {
                 MainScreen()
@@ -92,9 +90,9 @@ fun MainScreen() {
     val navController = rememberNavController()
 
     val items = listOf(
-        BottomNavItem("tickets", "Билеты", Icons.AutoMirrored.Filled.List),
-        BottomNavItem("exam", "Экзамен", Icons.Filled.Edit),
-        BottomNavItem("stats", "Статистика", Icons.Filled.DateRange)
+        BottomNavItem("tickets", stringResource(R.string.nav_tickets), Icons.AutoMirrored.Filled.List),
+        BottomNavItem("exam", stringResource(R.string.nav_exam), Icons.Filled.Edit),
+        BottomNavItem("stats", stringResource(R.string.nav_stats), Icons.Filled.DateRange)
     )
 
     Scaffold(
