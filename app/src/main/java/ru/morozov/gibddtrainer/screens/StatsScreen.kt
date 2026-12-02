@@ -24,12 +24,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import ru.morozov.gibddtrainer.viewmodel.QuestionViewModel
+import android.app.NotificationManager
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.app.NotificationCompat
 
 @Composable
 fun StatsScreen(viewModel: QuestionViewModel = viewModel()) {
     // Подключаемся к списку попыток из ViewModel
     val attempts by viewModel.attempts.collectAsState(initial = emptyList())
-
+    val context = LocalContext.current
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -40,7 +43,21 @@ fun StatsScreen(viewModel: QuestionViewModel = viewModel()) {
             text = "Статистика экзаменов",
             style = MaterialTheme.typography.titleLarge
         )
-
+        Button(
+            onClick = {
+                val notification = NotificationCompat.Builder(context, "exam_channel")
+                    .setSmallIcon(android.R.drawable.ic_dialog_info)
+                    .setContentTitle("Напоминание")
+                    .setContentText("Скоро экзамен! Не забудьте повторить билеты.")
+                    .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+                    .build()
+                val manager = context.getSystemService(NotificationManager::class.java)
+                manager.notify(1, notification)
+            },
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+        ) {
+            Text("Показать уведомление")
+        }
         Spacer(modifier = Modifier.height(16.dp))
 
         // Кнопка для добавления тестовой попытки (Create)
